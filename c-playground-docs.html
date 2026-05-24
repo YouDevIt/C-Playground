@@ -1,0 +1,1646 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>C Playground EXE — Documentazione Tecnica</title>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500;700&family=Rajdhani:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#07090d;
+  --s1:#0d1117;
+  --s2:#161b22;
+  --s3:#21262d;
+  --bdr:#30363d;
+  --acc:#00ffa3;
+  --acc2:#00b4d8;
+  --mag:#bc8cff;
+  --warn:#ffa502;
+  --err:#ff4757;
+  --tx:#e6edf3;
+  --txd:#7d8590;
+  --txm:#adbac7;
+}
+
+*{margin:0;padding:0;box-sizing:border-box}
+
+html{scroll-behavior:smooth}
+body{
+  background:var(--bg);
+  color:var(--tx);
+  font-family:'Rajdhani',sans-serif;
+  font-size:15px;
+  line-height:1.7;
+  display:flex;
+  min-height:100vh;
+}
+
+/* ─── NOISE OVERLAY ─── */
+body::before{
+  content:'';
+  position:fixed;inset:0;
+  background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+  pointer-events:none;z-index:999;opacity:.35;
+}
+
+/* ─── SIDEBAR ─── */
+#sidebar{
+  width:260px;min-width:260px;
+  position:sticky;top:0;height:100vh;
+  overflow-y:auto;
+  background:var(--s1);
+  border-right:1px solid var(--bdr);
+  flex-shrink:0;
+  padding:28px 0 40px;
+  display:flex;flex-direction:column;gap:0;
+}
+#sidebar::-webkit-scrollbar{width:4px}
+#sidebar::-webkit-scrollbar-thumb{background:var(--bdr);border-radius:2px}
+
+.sb-logo{
+  padding:0 22px 24px;
+  border-bottom:1px solid var(--bdr);
+  margin-bottom:20px;
+}
+.sb-logo .app-name{
+  font-size:18px;font-weight:700;
+  color:var(--acc);
+  text-shadow:0 0 20px #00ffa340;
+  letter-spacing:.06em;
+  display:flex;align-items:center;gap:8px;
+}
+.sb-logo .app-sub{
+  font-size:11px;color:var(--txd);
+  letter-spacing:.1em;margin-top:3px;
+}
+
+.sb-section-label{
+  padding:6px 22px;
+  font-size:10px;font-weight:700;
+  letter-spacing:.15em;
+  color:var(--txd);
+  text-transform:uppercase;
+  margin-top:10px;
+}
+.sb-link{
+  display:flex;align-items:center;gap:9px;
+  padding:7px 22px;
+  font-size:13px;font-weight:600;
+  color:var(--txd);
+  text-decoration:none;
+  letter-spacing:.03em;
+  transition:all .15s;
+  border-left:2px solid transparent;
+}
+.sb-link:hover{color:var(--tx);background:rgba(255,255,255,.03)}
+.sb-link.active{color:var(--acc);border-left-color:var(--acc);background:rgba(0,255,163,.04)}
+.sb-link .ico{width:16px;opacity:.6;flex-shrink:0}
+
+.sb-divider{height:1px;background:var(--bdr);margin:14px 22px}
+
+/* ─── MAIN CONTENT ─── */
+#content{
+  flex:1;
+  max-width:860px;
+  padding:60px 64px;
+  min-width:0;
+}
+@media(max-width:900px){
+  #content{padding:40px 28px}
+  #sidebar{display:none}
+}
+
+/* ─── SECTIONS ─── */
+.doc-section{
+  margin-bottom:80px;
+  scroll-margin-top:24px;
+}
+
+/* ─── HEADINGS ─── */
+.doc-hero{
+  margin-bottom:64px;
+  padding-bottom:40px;
+  border-bottom:1px solid var(--bdr);
+  position:relative;
+}
+.doc-hero::after{
+  content:'';
+  position:absolute;bottom:-1px;left:0;width:180px;height:1px;
+  background:linear-gradient(90deg,var(--acc),transparent);
+}
+.hero-badge{
+  display:inline-flex;align-items:center;gap:6px;
+  background:rgba(0,255,163,.08);border:1px solid rgba(0,255,163,.25);
+  color:var(--acc);font-size:11px;font-weight:700;letter-spacing:.1em;
+  padding:4px 10px;border-radius:4px;margin-bottom:18px;
+}
+.hero-title{
+  font-size:44px;font-weight:700;
+  color:var(--tx);
+  line-height:1.15;
+  letter-spacing:-.01em;
+  margin-bottom:16px;
+}
+.hero-title span{color:var(--acc);text-shadow:0 0 30px #00ffa340}
+.hero-sub{
+  font-size:16px;color:var(--txm);
+  max-width:600px;line-height:1.8;
+}
+
+h2.sec-title{
+  font-size:26px;font-weight:700;
+  color:var(--tx);
+  margin-bottom:8px;
+  display:flex;align-items:center;gap:12px;
+  letter-spacing:-.01em;
+}
+h2.sec-title .badge{
+  font-size:10px;font-weight:700;letter-spacing:.12em;
+  padding:3px 8px;border-radius:3px;
+  background:rgba(0,180,216,.15);color:var(--acc2);
+  border:1px solid rgba(0,180,216,.25);
+}
+h2.sec-title .badge.green{background:rgba(0,255,163,.1);color:var(--acc);border-color:rgba(0,255,163,.25)}
+h2.sec-title .badge.purple{background:rgba(188,140,255,.12);color:var(--mag);border-color:rgba(188,140,255,.25)}
+
+.sec-intro{
+  color:var(--txm);
+  font-size:14.5px;
+  margin-bottom:32px;
+  padding-bottom:24px;
+  border-bottom:1px solid var(--bdr);
+  max-width:640px;
+  line-height:1.85;
+}
+
+h3.sub-title{
+  font-size:17px;font-weight:700;
+  color:var(--acc2);
+  margin:36px 0 12px;
+  display:flex;align-items:center;gap:8px;
+  letter-spacing:.02em;
+}
+h3.sub-title::before{
+  content:'';
+  display:block;width:3px;height:17px;
+  background:var(--acc2);border-radius:2px;
+}
+h3.sub-title.green::before{background:var(--acc)}
+h3.sub-title.green{color:var(--acc)}
+h3.sub-title.purple::before{background:var(--mag)}
+h3.sub-title.purple{color:var(--mag)}
+
+p.body-text{
+  color:var(--txm);font-size:14px;line-height:1.9;
+  margin-bottom:14px;
+}
+
+/* ─── PIPELINE FLOW ─── */
+.pipeline{
+  display:flex;align-items:center;
+  gap:0;
+  margin:28px 0;
+  flex-wrap:wrap;
+  gap:2px;
+}
+.pipe-step{
+  display:flex;flex-direction:column;
+  align-items:center;
+  background:var(--s2);
+  border:1px solid var(--bdr);
+  border-radius:8px;
+  padding:12px 16px;
+  min-width:100px;
+  text-align:center;
+  flex:1;
+  transition:border-color .2s;
+}
+.pipe-step:hover{border-color:var(--acc2)}
+.pipe-step.green:hover{border-color:var(--acc)}
+.pipe-step.purple:hover{border-color:var(--mag)}
+.pipe-icon{font-size:20px;margin-bottom:5px}
+.pipe-label{font-size:11px;font-weight:700;letter-spacing:.08em;color:var(--tx)}
+.pipe-sub{font-size:10px;color:var(--txd);margin-top:2px}
+.pipe-arrow{
+  color:var(--bdr);font-size:18px;
+  padding:0 2px;flex-shrink:0;align-self:center;
+}
+
+/* ─── CODE BLOCKS ─── */
+.code-block{
+  background:var(--s1);
+  border:1px solid var(--bdr);
+  border-radius:8px;
+  overflow:hidden;
+  margin:16px 0;
+  font-family:'JetBrains Mono',monospace;
+  font-size:12.5px;
+  position:relative;
+}
+.code-block-header{
+  background:var(--s2);
+  border-bottom:1px solid var(--bdr);
+  padding:7px 14px;
+  display:flex;align-items:center;gap:8px;
+}
+.code-file{font-size:11px;font-weight:700;color:var(--txd);letter-spacing:.06em}
+.code-tag{font-size:10px;padding:2px 6px;border-radius:3px;letter-spacing:.05em}
+.code-tag.js{background:rgba(255,165,2,.12);color:var(--warn);border:1px solid rgba(255,165,2,.2)}
+.code-tag.c{background:rgba(0,180,216,.12);color:var(--acc2);border:1px solid rgba(0,180,216,.2)}
+.code-tag.asm{background:rgba(188,140,255,.12);color:var(--mag);border:1px solid rgba(188,140,255,.2)}
+.code-tag.pe{background:rgba(0,255,163,.1);color:var(--acc);border:1px solid rgba(0,255,163,.2)}
+.code-content{
+  padding:16px;
+  overflow-x:auto;
+  line-height:1.7;
+  color:#c0cdd9;
+}
+.code-content::-webkit-scrollbar{height:4px}
+.code-content::-webkit-scrollbar-thumb{background:var(--bdr)}
+
+/* Syntax highlight classes */
+.kw{color:#ff7b72}
+.fn{color:#d2a8ff}
+.str{color:#a5d6ff}
+.num{color:#79c0ff}
+.cmt{color:#6e7681;font-style:italic}
+.acc{color:#00ffa3}
+.op{color:#ff7b72}
+.ty{color:#ffa657}
+.reg{color:#bc8cff}
+.hex{color:#79c0ff}
+
+/* ─── INFO BOXES ─── */
+.infobox{
+  border-radius:8px;
+  padding:14px 18px;
+  margin:18px 0;
+  font-size:13.5px;
+  line-height:1.75;
+  display:flex;gap:12px;
+  align-items:flex-start;
+}
+.infobox.note{background:rgba(0,180,216,.07);border:1px solid rgba(0,180,216,.2);color:#9ecfde}
+.infobox.warn{background:rgba(255,165,2,.07);border:1px solid rgba(255,165,2,.2);color:#d4aa60}
+.infobox.tip{background:rgba(0,255,163,.06);border:1px solid rgba(0,255,163,.18);color:#7adfc4}
+.infobox.purple{background:rgba(188,140,255,.07);border:1px solid rgba(188,140,255,.2);color:#c8a8f0}
+.infobox-icon{font-size:17px;flex-shrink:0;margin-top:1px}
+
+/* ─── FEATURE TABLE ─── */
+.feat-table{
+  width:100%;border-collapse:collapse;
+  font-size:13px;margin:18px 0;
+}
+.feat-table th{
+  background:var(--s2);padding:9px 14px;
+  text-align:left;color:var(--txd);
+  font-weight:700;font-size:11px;letter-spacing:.1em;
+  border-bottom:1px solid var(--bdr);
+  white-space:nowrap;
+}
+.feat-table td{
+  padding:8px 14px;
+  border-bottom:1px solid rgba(48,54,61,.5);
+  color:var(--txm);
+  vertical-align:top;
+}
+.feat-table td:first-child{
+  font-family:'JetBrains Mono',monospace;
+  font-size:12px;color:var(--acc2);white-space:nowrap;
+}
+.feat-table tr:hover td{background:rgba(255,255,255,.02)}
+.tick{color:var(--acc)}
+.cross{color:var(--err);opacity:.8}
+.partial{color:var(--warn)}
+
+/* ─── REGISTER TABLE ─── */
+.reg-table{
+  width:100%;border-collapse:collapse;font-size:12.5px;margin:14px 0;
+  font-family:'JetBrains Mono',monospace;
+}
+.reg-table th{background:var(--s3);padding:7px 12px;color:var(--txd);font-size:10px;letter-spacing:.1em;border-bottom:1px solid var(--bdr);text-align:left}
+.reg-table td{padding:6px 12px;border-bottom:1px solid rgba(48,54,61,.4)}
+.reg-table td:first-child{color:var(--mag);font-weight:700}
+.reg-table td:nth-child(2){color:var(--acc2)}
+.reg-table td:last-child{color:var(--txd);font-family:'Rajdhani',sans-serif;font-size:12px}
+
+/* ─── PE SECTION MAP ─── */
+.pe-map{
+  display:flex;flex-direction:column;gap:3px;
+  margin:20px 0;font-family:'JetBrains Mono',monospace;font-size:12px;
+}
+.pe-row{
+  display:flex;align-items:stretch;gap:10px;
+}
+.pe-offset{
+  width:70px;color:var(--txd);font-size:11px;
+  padding:8px 0;text-align:right;flex-shrink:0;
+  align-self:center;
+}
+.pe-seg{
+  flex:1;padding:9px 14px;border-radius:5px;
+  display:flex;justify-content:space-between;align-items:center;
+}
+.pe-seg.dos{background:rgba(0,180,216,.1);border:1px solid rgba(0,180,216,.2);color:var(--acc2)}
+.pe-seg.nt{background:rgba(188,140,255,.1);border:1px solid rgba(188,140,255,.2);color:var(--mag)}
+.pe-seg.text{background:rgba(0,255,163,.08);border:1px solid rgba(0,255,163,.2);color:var(--acc)}
+.pe-seg.rdata{background:rgba(255,165,2,.08);border:1px solid rgba(255,165,2,.2);color:var(--warn)}
+.pe-seg-name{font-weight:700;letter-spacing:.05em}
+.pe-seg-desc{font-size:10.5px;opacity:.7;font-family:'Rajdhani',sans-serif}
+
+/* ─── ARCH DIAGRAM ─── */
+.arch-diagram{
+  background:var(--s1);border:1px solid var(--bdr);border-radius:10px;
+  padding:28px;margin:24px 0;
+  display:grid;grid-template-columns:1fr 60px 1fr;gap:16px;align-items:start;
+}
+.arch-col{display:flex;flex-direction:column;gap:8px}
+.arch-label{
+  font-size:10px;font-weight:700;letter-spacing:.15em;color:var(--txd);
+  text-transform:uppercase;margin-bottom:4px;
+}
+.arch-box{
+  background:var(--s2);border:1px solid var(--bdr);border-radius:6px;
+  padding:10px 14px;
+}
+.arch-box-title{font-size:12.5px;font-weight:700;color:var(--tx);margin-bottom:2px}
+.arch-box-sub{font-size:11px;color:var(--txd);font-family:'JetBrains Mono',monospace}
+.arch-box.green{border-color:rgba(0,255,163,.25);background:rgba(0,255,163,.04)}
+.arch-box.green .arch-box-title{color:var(--acc)}
+.arch-box.blue{border-color:rgba(0,180,216,.25);background:rgba(0,180,216,.04)}
+.arch-box.blue .arch-box-title{color:var(--acc2)}
+.arch-box.purple{border-color:rgba(188,140,255,.25);background:rgba(188,140,255,.04)}
+.arch-box.purple .arch-box-title{color:var(--mag)}
+.arch-box.warn{border-color:rgba(255,165,2,.25);background:rgba(255,165,2,.04)}
+.arch-box.warn .arch-box-title{color:var(--warn)}
+.arch-center{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding-top:30px}
+.arch-input-file{
+  font-size:11px;font-weight:700;letter-spacing:.05em;
+  padding:6px 12px;border-radius:4px;
+  background:rgba(0,180,216,.1);border:1px solid rgba(0,180,216,.25);
+  color:var(--acc2);font-family:'JetBrains Mono',monospace;
+  margin-bottom:8px;display:block;text-align:center;
+}
+.arch-sep{
+  display:flex;align-items:center;gap:8px;
+  font-size:10.5px;color:var(--txd);
+  margin:8px 0;
+  letter-spacing:.1em;
+}
+.arch-sep::before,.arch-sep::after{content:'';flex:1;height:1px;background:var(--bdr)}
+
+/* ─── COUNTER / STATS ─── */
+.stats-row{
+  display:flex;gap:12px;flex-wrap:wrap;margin:24px 0;
+}
+.stat-card{
+  background:var(--s2);border:1px solid var(--bdr);border-radius:8px;
+  padding:14px 20px;flex:1;min-width:120px;
+  display:flex;flex-direction:column;gap:4px;
+}
+.stat-num{font-size:28px;font-weight:700;font-family:'Space Mono',monospace}
+.stat-num.green{color:var(--acc);text-shadow:0 0 20px #00ffa330}
+.stat-num.blue{color:var(--acc2)}
+.stat-num.purple{color:var(--mag)}
+.stat-num.warn{color:var(--warn)}
+.stat-label{font-size:11px;color:var(--txd);letter-spacing:.08em;font-weight:600}
+
+/* ─── BREADCRUMB TOP ─── */
+.topbar{
+  position:sticky;top:0;z-index:50;
+  background:rgba(7,9,13,.88);backdrop-filter:blur(12px);
+  border-bottom:1px solid var(--bdr);
+  padding:10px 64px;
+  display:flex;align-items:center;gap:8px;
+  font-size:12px;color:var(--txd);
+  margin-left:-64px;margin-right:-64px;
+  margin-top:-60px;padding-top:14px;padding-bottom:14px;
+  margin-bottom:48px;
+}
+.topbar::after{
+  content:'';position:absolute;bottom:0;left:0;right:0;height:1px;
+  background:linear-gradient(90deg,transparent,var(--acc)44,transparent);
+}
+.topbar a{color:var(--txd);text-decoration:none}
+.topbar a:hover{color:var(--acc)}
+.topbar .sep{opacity:.4}
+.topbar .back-btn{
+  margin-left:auto;
+  display:inline-flex;align-items:center;gap:6px;
+  padding:5px 12px;border-radius:5px;
+  border:1px solid var(--bdr);background:var(--s2);
+  color:var(--txd);font-size:12px;font-weight:700;
+  text-decoration:none;letter-spacing:.04em;
+  transition:all .15s;font-family:'Rajdhani',sans-serif;
+}
+.topbar .back-btn:hover{border-color:var(--acc);color:var(--acc);background:rgba(0,255,163,.06)}
+/* ─── SIDEBAR BACK BTN ─── */
+.sb-back-btn{
+  display:flex;align-items:center;gap:8px;
+  margin:0 14px 10px;
+  padding:8px 12px;border-radius:6px;
+  border:1px solid var(--bdr);background:var(--s2);
+  color:var(--txd);font-size:12px;font-weight:700;
+  letter-spacing:.05em;cursor:pointer;
+  text-decoration:none;transition:all .15s;
+  font-family:'Rajdhani',sans-serif;
+}
+.sb-back-btn:hover{border-color:var(--acc);color:var(--acc);background:rgba(0,255,163,.06)}
+
+/* ─── RESPONSIVE ─── */
+.pipeline{overflow-x:auto}
+
+/* ─── SCROLLBAR ─── */
+::-webkit-scrollbar{width:8px;height:8px}
+::-webkit-scrollbar-track{background:var(--bg)}
+::-webkit-scrollbar-thumb{background:var(--bdr);border-radius:4px}
+::-webkit-scrollbar-thumb:hover{background:#4a515b}
+
+</style>
+</head>
+<body>
+
+<!-- ─── SIDEBAR ─── -->
+<nav id="sidebar">
+  <div class="sb-logo">
+    <div class="app-name">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+      C Playground EXE
+    </div>
+    <div class="app-sub">DOCUMENTAZIONE TECNICA</div>
+  </div>
+  <a href="c-playground.html" class="sb-back-btn" title="Torna all'applicazione">
+    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"/></svg>
+    ← Torna all'app
+  </a>
+
+  <div class="sb-section-label">Introduzione</div>
+  <a href="#overview" class="sb-link active">
+    <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 8v4l3 3"/></svg>
+    Panoramica
+  </a>
+  <a href="#architettura" class="sb-link">
+    <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+    Architettura
+  </a>
+
+  <div class="sb-divider"></div>
+  <div class="sb-section-label">Interprete JS</div>
+  <a href="#interp-lexer" class="sb-link">
+    <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><polyline points="13 2 13 9 20 9"/></svg>
+    Tokenizzazione
+  </a>
+  <a href="#interp-parser" class="sb-link">
+    <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
+    Parser & AST
+  </a>
+  <a href="#interp-eval" class="sb-link">
+    <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+    Valutazione
+  </a>
+  <a href="#interp-builtins" class="sb-link">
+    <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+    Funzioni built-in
+  </a>
+  <a href="#interp-gfx" class="sb-link">
+    <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+    Grafica (gfx.h)
+  </a>
+
+  <div class="sb-divider"></div>
+  <div class="sb-section-label">Compilatore EXE</div>
+  <a href="#exe-lexer" class="sb-link">
+    <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/></svg>
+    Lexer x86
+  </a>
+  <a href="#exe-codegen" class="sb-link">
+    <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
+    Code Generator x86-64
+  </a>
+  <a href="#exe-rdata" class="sb-link">
+    <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg>
+    RDATA & Import
+  </a>
+  <a href="#exe-pe" class="sb-link">
+    <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>
+    PE32+ Builder
+  </a>
+  <a href="#exe-linker" class="sb-link">
+    <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+    Linker & Fixup
+  </a>
+
+  <div class="sb-divider"></div>
+  <div class="sb-section-label">Interfaccia</div>
+  <a href="#interfaccia" class="sb-link">
+    <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>
+    Panoramica UI
+  </a>
+  <a href="#assembly-view" class="sb-link">
+    <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg>
+    Viewer Assembly
+  </a>
+  <a href="#salva-carica" class="sb-link">
+    <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/></svg>
+    Salva &amp; Carica
+  </a>
+  <a href="#esempi" class="sb-link">
+    <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
+    Libreria esempi
+  </a>
+  <div class="sb-divider"></div>
+  <div class="sb-section-label">Riferimento</div>
+  <a href="#confronto" class="sb-link">
+    <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></svg>
+    Confronto funzionalità
+  </a>
+  <a href="#limiti" class="sb-link">
+    <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/></svg>
+    Limiti & note
+  </a>
+</nav>
+
+<!-- ─── MAIN CONTENT ─── -->
+<main id="content">
+
+  <div class="topbar">
+    <a href="#">C Playground EXE</a>
+    <span class="sep">›</span>
+    <span>Documentazione Tecnica v1.1</span>
+    <a href="c-playground.html" class="back-btn">
+      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+      ← Torna all'app
+    </a>
+  </div>
+
+  <!-- ══════════════════════════════════════════════ -->
+  <!-- OVERVIEW -->
+  <!-- ══════════════════════════════════════════════ -->
+  <section class="doc-section" id="overview">
+    <div class="doc-hero">
+      <div class="hero-badge">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+        DOCUMENTAZIONE TECNICA
+      </div>
+      <h1 class="hero-title">C Playground <span>EXE</span></h1>
+      <p class="hero-sub">
+        Un IDE C completo nel browser: interprete JavaScript per esecuzione immediata
+        e compilatore nativo x86-64 che genera eseguibili Windows PE32+ reali,
+        senza server, senza dipendenze, interamente in-browser.
+      </p>
+    </div>
+
+    <div class="stats-row">
+      <div class="stat-card">
+        <span class="stat-num green">2</span>
+        <span class="stat-label">ENGINE INTEGRATI</span>
+      </div>
+      <div class="stat-card">
+        <span class="stat-num blue">60+</span>
+        <span class="stat-label">FUNZIONI C BUILT-IN</span>
+      </div>
+      <div class="stat-card">
+        <span class="stat-num purple">PE32+</span>
+        <span class="stat-label">FORMATO EXE NATIVO</span>
+      </div>
+      <div class="stat-card">
+        <span class="stat-num warn">0</span>
+        <span class="stat-label">DIPENDENZE SERVER</span>
+      </div>
+    </div>
+
+    <p class="body-text">
+      C Playground EXE nasce dall'integrazione di due strumenti distinti in un unico ambiente:
+      un <strong style="color:var(--acc)">interprete C in JavaScript</strong> che permette
+      di eseguire codice istantaneamente nel browser, e un
+      <strong style="color:var(--mag)">compilatore C → EXE</strong> che genera file
+      binari Windows x64 autentici, scaricabili e lanciabili direttamente su qualsiasi macchina Windows.
+    </p>
+    <p class="body-text">
+      I due engine operano in modo completamente indipendente sullo stesso sorgente C:
+      l'interprete è ideale per sviluppo, debug e prototipazione rapida; il compilatore
+      produce eseguibili ottimizzati per distribuzione su Windows.
+    </p>
+
+    <div class="infobox tip">
+      <span class="infobox-icon">💡</span>
+      <span>Flusso consigliato: scrivi e testa il codice con <strong>ESEGUI</strong> (interprete, istantaneo, con grafica e scanf interattivo), poi genera il binario finale con <strong>→ EXE</strong>.</span>
+    </div>
+  </section>
+
+  <!-- ══════════════════════════════════════════════ -->
+  <!-- ARCHITETTURA -->
+  <!-- ══════════════════════════════════════════════ -->
+  <section class="doc-section" id="architettura">
+    <h2 class="sec-title">Architettura <span class="badge">OVERVIEW</span></h2>
+    <p class="sec-intro">
+      Entrambi gli engine ricevono lo stesso sorgente C dall'editor CodeMirror.
+      Condividono solo l'input; il resto dei pipeline è completamente separato.
+    </p>
+
+    <div class="arch-diagram">
+      <div class="arch-col">
+        <div class="arch-label">🟢 Interprete JavaScript</div>
+        <div class="arch-box green"><div class="arch-box-title">tokenize()</div><div class="arch-box-sub">Lexer multi-token</div></div>
+        <div class="arch-box blue"><div class="arch-box-title">Parser (class)</div><div class="arch-box-sub">AST completo</div></div>
+        <div class="arch-box blue"><div class="arch-box-title">Interp.run()</div><div class="arch-box-sub">Valutatore ricorsivo</div></div>
+        <div class="arch-box green"><div class="arch-box-title">callBuiltin()</div><div class="arch-box-sub">60+ funzioni C std</div></div>
+        <div class="arch-box warn"><div class="arch-box-title">Gfx (Canvas)</div><div class="arch-box-sub">API grafica gfx.h</div></div>
+      </div>
+
+      <div class="arch-center">
+        <span class="arch-input-file">sorgente .c</span>
+        <div style="color:var(--bdr);font-size:13px;text-align:center">
+          ↓ interprete<br><br>↓ compilatore
+        </div>
+      </div>
+
+      <div class="arch-col">
+        <div class="arch-label">🟣 Compilatore EXE</div>
+        <div class="arch-box purple"><div class="arch-box-title">lex()</div><div class="arch-box-sub">Lexer per x86 codegen</div></div>
+        <div class="arch-box purple"><div class="arch-box-title">ExeParser (class)</div><div class="arch-box-sub">AST orientato al codegen</div></div>
+        <div class="arch-box purple"><div class="arch-box-title">CodeGen + X64</div><div class="arch-box-sub">Emitter bytecode x86-64</div></div>
+        <div class="arch-box warn"><div class="arch-box-title">buildRdata()</div><div class="arch-box-sub">Stringhe, globali, IAT</div></div>
+        <div class="arch-box green"><div class="arch-box-title">buildPE() + link()</div><div class="arch-box-sub">PE32+ + fixup RIP-rel</div></div>
+      </div>
+    </div>
+
+    <div class="infobox note">
+      <span class="infobox-icon">ℹ️</span>
+      <span>Internamente, il lexer dell'interprete si chiama <code>tokenize()</code> e produce token con campo <code>type</code>; il lexer del compilatore si chiama <code>lex()</code> e produce token con campo <code>t</code>. I due sistemi di token non sono compatibili tra loro.</span>
+    </div>
+  </section>
+
+  <!-- ══════════════════════════════════════════════ -->
+  <!-- INTERPRETE — LEXER -->
+  <!-- ══════════════════════════════════════════════ -->
+  <section class="doc-section" id="interp-lexer">
+    <h2 class="sec-title">Tokenizzazione <span class="badge green">INTERPRETE</span></h2>
+    <p class="sec-intro">
+      La funzione <code>tokenize(src)</code> converte il sorgente C in un array di token.
+      Ogni token è un oggetto <code>{ type, value, line }</code>.
+    </p>
+
+    <div class="pipeline">
+      <div class="pipe-step green">
+        <span class="pipe-icon">📄</span>
+        <span class="pipe-label">Sorgente C</span>
+        <span class="pipe-sub">stringa raw</span>
+      </div>
+      <span class="pipe-arrow">→</span>
+      <div class="pipe-step green">
+        <span class="pipe-icon">🔤</span>
+        <span class="pipe-label">Whitespace</span>
+        <span class="pipe-sub">skip</span>
+      </div>
+      <span class="pipe-arrow">→</span>
+      <div class="pipe-step green">
+        <span class="pipe-icon">💬</span>
+        <span class="pipe-label">Commenti</span>
+        <span class="pipe-sub">// e /* */</span>
+      </div>
+      <span class="pipe-arrow">→</span>
+      <div class="pipe-step green">
+        <span class="pipe-icon">🏷</span>
+        <span class="pipe-label">Token</span>
+        <span class="pipe-sub">{type,value,line}</span>
+      </div>
+    </div>
+
+    <h3 class="sub-title green">Tipi di token prodotti</h3>
+    <table class="feat-table">
+      <tr><th>TYPE</th><th>Descrizione</th><th>Esempi</th></tr>
+      <tr><td>KW</td><td>Parola chiave C</td><td><code>int, if, while, return, struct…</code></td></tr>
+      <tr><td>ID</td><td>Identificatore</td><td><code>main, x, miaFunzione</code></td></tr>
+      <tr><td>NUM</td><td>Letterale numerico int/float</td><td><code>42, 0xFF, 3.14, 1e-5</code></td></tr>
+      <tr><td>STR</td><td>Stringa letterale</td><td><code>"Ciao\n"</code></td></tr>
+      <tr><td>CHAR</td><td>Carattere letterale</td><td><code>'A', '\n'</code></td></tr>
+      <tr><td>OP</td><td>Operatore</td><td><code>+ - * / == != &amp;&amp; || ++ …</code></td></tr>
+      <tr><td>PUNCT</td><td>Punteggiatura</td><td><code>{ } ( ) ; , [ ]</code></td></tr>
+      <tr><td>PREP</td><td>Direttiva preprocessore</td><td><code>#include &lt;stdio.h&gt;</code></td></tr>
+    </table>
+
+    <h3 class="sub-title green">Gestione numeri</h3>
+    <p class="body-text">
+      Il lexer distingue interi da float: se il literal contiene <code>.</code> o
+      una parte esponenziale (<code>e</code>/<code>E</code>) produce un <code>FloatVal</code>
+      (wrapper interno che mantiene la semantica floating-point in tutte le operazioni successive).
+      Gli interi esadecimali <code>0x…</code> sono supportati.
+    </p>
+
+    <div class="code-block">
+      <div class="code-block-header">
+        <span class="code-file">tokenize.js</span>
+        <span class="code-tag js">INTERPRETE</span>
+      </div>
+      <div class="code-content"><span class="cmt">// Frammento del lexer — gestione numeri float vs int</span>
+<span class="kw">if</span>(isD(pk())||(pk()===<span class="str">'.'</span>&&isD(pk(<span class="num">1</span>)))){
+  <span class="kw">let</span> s=<span class="str">''</span>, fl=<span class="kw">false</span>;
+  <span class="kw">while</span>(isD(pk())) s+=adv();
+  <span class="kw">if</span>(pk()===<span class="str">'.'</span>){ s+=adv(); fl=<span class="kw">true</span>;
+    <span class="kw">while</span>(isD(pk())) s+=adv(); }
+  <span class="kw">if</span>(pk()===<span class="str">'e'</span>||pk()===<span class="str">'E'</span>){ s+=adv(); fl=<span class="kw">true</span>;
+    <span class="kw">if</span>(pk()===<span class="str">'+'</span>||pk()===<span class="str">'-'</span>) s+=adv();
+    <span class="kw">while</span>(isD(pk())) s+=adv(); }
+  tok(<span class="str">'NUM'</span>, fl ? <span class="kw">new</span> <span class="fn">FloatVal</span>(s) : <span class="fn">parseInt</span>(s));
+}</div>
+    </div>
+  </section>
+
+  <!-- ══════════════════════════════════════════════ -->
+  <!-- INTERPRETE — PARSER -->
+  <!-- ══════════════════════════════════════════════ -->
+  <section class="doc-section" id="interp-parser">
+    <h2 class="sec-title">Parser & AST <span class="badge green">INTERPRETE</span></h2>
+    <p class="sec-intro">
+      La classe <code>Parser</code> (interprete) costruisce un Abstract Syntax Tree.
+      Usa il pattern recursive descent: un metodo per ogni livello di precedenza.
+    </p>
+
+    <h3 class="sub-title green">Gerarchia di parsing — espressioni</h3>
+    <div class="code-block">
+      <div class="code-block-header">
+        <span class="code-file">gerarchia precedenza operatori</span>
+        <span class="code-tag js">INTERPRETE</span>
+      </div>
+      <div class="code-content"><span class="cmt">// Ogni livello chiama il livello successivo (precedenza più alta)</span>
+parseExpr   → parseAssign (<span class="op">=</span> <span class="op">+=</span> <span class="op">-=</span> <span class="op">*=</span> <span class="op">/=</span> ...)
+parseAssign → parseTernary (<span class="op">?:</span>)
+parseTernary→ parseOr (<span class="op">||</span>)
+parseOr     → parseAnd (<span class="op">&&</span>)
+parseAnd    → parseBor (<span class="op">|</span>)
+parseBor    → parseBxor (<span class="op">^</span>)
+parseBxor   → parseBand (<span class="op">&</span>)
+parseBand   → parseEq (<span class="op">==</span> <span class="op">!=</span>)
+parseEq     → parseRel (<span class="op">&lt;</span> <span class="op">&gt;</span> <span class="op">&lt;=</span> <span class="op">&gt;=</span>)
+parseRel    → parseShift (<span class="op">&lt;&lt;</span> <span class="op">&gt;&gt;</span>)
+parseShift  → parseAdd (<span class="op">+</span> <span class="op">-</span>)
+parseAdd    → parseMul (<span class="op">*</span> <span class="op">/</span> <span class="op">%</span>)
+parseMul    → parseUnary (<span class="op">-</span> <span class="op">!</span> <span class="op">~</span> <span class="op">&</span> <span class="op">*</span> <span class="op">++</span> <span class="op">--</span> sizeof cast)
+parseUnary  → parsePostfix (a<span class="op">++</span> a<span class="op">--</span> a<span class="op">[]</span> a<span class="op">.</span>b a<span class="op">-&gt;</span>b f())
+parsePostfix→ parsePrimary (letterali, ID, <span class="op">(</span>expr<span class="op">)</span>)</div>
+    </div>
+
+    <h3 class="sub-title green">Nodi AST principali</h3>
+    <table class="feat-table">
+      <tr><th>Nodo</th><th>Descrizione</th><th>Campi chiave</th></tr>
+      <tr><td>Program</td><td>Radice dell'AST</td><td><code>body[]</code></td></tr>
+      <tr><td>FuncDef</td><td>Definizione funzione</td><td><code>name, params[], body</code></td></tr>
+      <tr><td>Block</td><td>Blocco <code>{ }</code></td><td><code>stmts[]</code></td></tr>
+      <tr><td>LocalVar</td><td>Dichiarazione locale</td><td><code>name, type, init</code></td></tr>
+      <tr><td>If/While/For/DoWhile</td><td>Controllo di flusso</td><td><code>cond, body, else_</code></td></tr>
+      <tr><td>Return/Break/Continue</td><td>Jump statements</td><td><code>value (Return)</code></td></tr>
+      <tr><td>BinOp</td><td>Operazione binaria</td><td><code>op, left, right</code></td></tr>
+      <tr><td>Unary</td><td>Operazione unaria / cast</td><td><code>op, operand</code></td></tr>
+      <tr><td>Call</td><td>Chiamata di funzione</td><td><code>name, args[]</code></td></tr>
+      <tr><td>Index</td><td>Accesso array <code>a[i]</code></td><td><code>obj, index</code></td></tr>
+      <tr><td>Member</td><td>Accesso struct <code>s.campo</code></td><td><code>obj, prop, arrow</code></td></tr>
+    </table>
+  </section>
+
+  <!-- ══════════════════════════════════════════════ -->
+  <!-- INTERPRETE — VALUTAZIONE -->
+  <!-- ══════════════════════════════════════════════ -->
+  <section class="doc-section" id="interp-eval">
+    <h2 class="sec-title">Valutazione (Interp) <span class="badge green">INTERPRETE</span></h2>
+    <p class="sec-intro">
+      La classe <code>Interp</code> visita l'AST in modo ricorsivo-asincrono.
+      Ogni nodo viene valutato da <code>evalExpr()</code> o eseguito da <code>execStmt()</code>.
+    </p>
+
+    <h3 class="sub-title green">Meccanismo di controllo del flusso</h3>
+    <p class="body-text">
+      Return, break e continue non usano eccezioni JS native, ma classi signal dedicate
+      che vengono rilevate nei loop di esecuzione. Questo permette di gestirle
+      correttamente attraverso chiamate ricorsive arbitrariamente profonde.
+    </p>
+    <div class="code-block">
+      <div class="code-block-header">
+        <span class="code-file">signal-classes.js</span>
+        <span class="code-tag js">INTERPRETE</span>
+      </div>
+      <div class="code-content"><span class="kw">class</span> <span class="fn">ReturnSignal</span>  { <span class="fn">constructor</span>(v){ <span class="kw">this</span>.value = v } }
+<span class="kw">class</span> <span class="fn">BreakSignal</span>   {}
+<span class="kw">class</span> <span class="fn">ContinueSignal</span>{}
+
+<span class="cmt">// Esempio: while loop</span>
+<span class="kw">while</span>(<span class="kw">true</span>){
+  <span class="kw">const</span> cond = <span class="kw">await this</span>.<span class="fn">evalExpr</span>(node.cond);
+  <span class="kw">if</span>(!cond) <span class="kw">break</span>;
+  <span class="kw">const</span> r = <span class="kw">await this</span>.<span class="fn">execStmt</span>(node.body);
+  <span class="kw">if</span>(r <span class="kw">instanceof</span> BreakSignal)    <span class="kw">break</span>;
+  <span class="kw">if</span>(r <span class="kw">instanceof</span> ContinueSignal) <span class="kw">continue</span>;
+  <span class="kw">if</span>(r <span class="kw">instanceof</span> ReturnSignal)   <span class="kw">return</span> r;
+}</div>
+    </div>
+
+    <h3 class="sub-title green">Scope e variabili</h3>
+    <p class="body-text">
+      L'interprete mantiene uno stack di <em>environment</em>: ogni chiamata di funzione
+      e ogni blocco crea un nuovo frame. Le variabili vengono cercate risalendo la catena
+      di scope (closure semantics). Gli array C sono rappresentati come array JS nativi;
+      le struct come oggetti JS <code>{}</code>.
+    </p>
+
+    <h3 class="sub-title green">Limite di passi e stop</h3>
+    <p class="body-text">
+      Ogni operazione incrementa un contatore <code>interp.steps</code>.
+      Se supera la soglia (default 50 milioni), l'esecuzione viene interrotta con
+      un errore graceful — nessun hang del browser. Il pulsante STOP
+      imposta <code>interp.maxSteps = 0</code> per forzare l'uscita immediata.
+    </p>
+
+    <h3 class="sub-title green">Aritmetica float vs int</h3>
+    <p class="body-text">
+      Il wrapper <code>FloatVal</code> garantisce che le divisioni tra float
+      producano risultati float (<code>3.0 / 2.0 = 1.5</code>) mentre le divisioni
+      tra interi sono troncate (<code>3 / 2 = 1</code>).
+      <code>Number.isInteger(FloatVal)</code> restituisce sempre <code>false</code>,
+      permettendo di discriminare i tipi senza mantenere espliciti tag di tipo.
+    </p>
+  </section>
+
+  <!-- ══════════════════════════════════════════════ -->
+  <!-- INTERPRETE — BUILTINS -->
+  <!-- ══════════════════════════════════════════════ -->
+  <section class="doc-section" id="interp-builtins">
+    <h2 class="sec-title">Funzioni Built-in <span class="badge green">INTERPRETE</span></h2>
+    <p class="sec-intro">
+      Il metodo <code>callBuiltin(name, args)</code> implementa oltre 60 funzioni della libreria
+      standard C. Riceve gli argomenti già valutati e restituisce il valore di ritorno.
+    </p>
+
+    <table class="feat-table">
+      <tr><th>Header C</th><th>Funzioni implementate</th></tr>
+      <tr>
+        <td>stdio.h</td>
+        <td><code>printf, scanf, puts, putchar, getchar, sprintf, sscanf, fprintf, gets, fgets, perror</code></td>
+      </tr>
+      <tr>
+        <td>math.h</td>
+        <td><code>sin, cos, tan, asin, acos, atan, atan2, sinh, cosh, tanh, sqrt, pow, exp, exp2, log, log10, log2, floor, ceil, round, trunc, fmod, hypot, cbrt, fabs, fmin, fmax, isnan, isinf</code></td>
+      </tr>
+      <tr>
+        <td>string.h</td>
+        <td><code>strlen, strcpy, strncpy, strcat, strncat, strcmp, strncmp, strcasecmp, strchr, strrchr, strstr, strtok, strdup, strtol, strtof, strtod, memset, memcpy, memcmp</code></td>
+      </tr>
+      <tr>
+        <td>stdlib.h</td>
+        <td><code>rand, srand, abs, labs, fabs, atoi, atof, atol, itoa, malloc, calloc, realloc, free, exit, qsort, system</code></td>
+      </tr>
+      <tr>
+        <td>ctype.h</td>
+        <td><code>isalpha, isdigit, isalnum, isspace, isupper, islower, isprint, ispunct, toupper, tolower</code></td>
+      </tr>
+      <tr>
+        <td>time.h</td>
+        <td><code>time, clock, difftime</code></td>
+      </tr>
+      <tr>
+        <td>gfx.h</td>
+        <td><code>gfx_open, gfx_clear, gfx_color, gfx_pixel, gfx_line, gfx_rect, gfx_fill_rect, gfx_circle, gfx_fill_circle, gfx_ellipse, gfx_fill_ellipse, gfx_triangle, gfx_fill_triangle, gfx_text, gfx_width, gfx_height, gfx_get_pixel, gfx_flush</code></td>
+      </tr>
+    </table>
+
+    <h3 class="sub-title green">printf / scanf — implementazione</h3>
+    <p class="body-text">
+      <code>printf</code> è implementato come un parser della stringa di formato che
+      espande gli specificatori (<code>%d %f %s %c %x %e %g %lld …</code>) usando i
+      valori degli argomenti. <code>scanf</code> richiede input asincrono tramite
+      <code>await this.input()</code>, che presenta un campo di testo inline nel terminale.
+    </p>
+  </section>
+
+  <!-- ══════════════════════════════════════════════ -->
+  <!-- INTERPRETE — GRAFICA -->
+  <!-- ══════════════════════════════════════════════ -->
+  <section class="doc-section" id="interp-gfx">
+    <h2 class="sec-title">Grafica — gfx.h <span class="badge green">INTERPRETE</span></h2>
+    <p class="sec-intro">
+      La classe <code>Gfx</code> avvolge un <code>&lt;canvas&gt;</code> HTML5 in una finestra
+      flottante draggable. Le funzioni <code>gfx_*</code> sono alias di metodi Canvas 2D.
+    </p>
+
+    <div class="code-block">
+      <div class="code-block-header">
+        <span class="code-file">uso tipico</span>
+        <span class="code-tag c">C</span>
+      </div>
+      <div class="code-content"><span class="kw">#include</span> <span class="str">&lt;gfx.h&gt;</span>
+<span class="kw">#include</span> <span class="str">&lt;math.h&gt;</span>
+
+<span class="ty">int</span> <span class="fn">main</span>() {
+    <span class="fn">gfx_open</span>(<span class="num">400</span>, <span class="num">300</span>);         <span class="cmt">// apre finestra 400×300 px</span>
+    <span class="fn">gfx_clear</span>(<span class="num">10</span>, <span class="num">10</span>, <span class="num">20</span>);      <span class="cmt">// sfondo RGB</span>
+
+    <span class="kw">for</span>(<span class="ty">int</span> r=<span class="num">100</span>; r&gt;<span class="num">0</span>; r-=<span class="num">10</span>)
+        <span class="fn">gfx_fill_circle</span>(<span class="num">200</span>, <span class="num">150</span>, r,
+            r*<span class="num">2</span>, <span class="num">255</span>-r, <span class="num">128</span>);
+
+    <span class="fn">gfx_text</span>(<span class="num">10</span>, <span class="num">280</span>, <span class="str">"Hello GFX!"</span>, <span class="num">0</span>,<span class="num">255</span>,<span class="num">163</span>, <span class="num">14</span>);
+    <span class="kw">return</span> <span class="num">0</span>;
+}</div>
+    </div>
+
+    <div class="infobox note">
+      <span class="infobox-icon">ℹ️</span>
+      <span>Le API BGI classiche (<code>initgraph, circle, bar, line, putpixel, outtextxy…</code>) sono aliases delle funzioni <code>gfx_*</code>, per compatibilità con codice didattico esistente.</span>
+    </div>
+  </section>
+
+  <!-- ══════════════════════════════════════════════ -->
+  <!-- COMPILATORE — LEXER -->
+  <!-- ══════════════════════════════════════════════ -->
+  <section class="doc-section" id="exe-lexer">
+    <h2 class="sec-title">Lexer x86 <span class="badge purple">COMPILATORE EXE</span></h2>
+    <p class="sec-intro">
+      La funzione <code>lex(src)</code> è il lexer del compilatore EXE, separato da
+      quello dell'interprete. Produce token con schema <code>{ t, v, line }</code>
+      (campi compatti per performance nel codegen).
+    </p>
+
+    <div class="pipeline">
+      <div class="pipe-step" style="border-color:rgba(188,140,255,.3)">
+        <span class="pipe-icon">📄</span>
+        <span class="pipe-label">Sorgente C</span>
+        <span class="pipe-sub">raw string</span>
+      </div>
+      <span class="pipe-arrow">→</span>
+      <div class="pipe-step" style="border-color:rgba(188,140,255,.3)">
+        <span class="pipe-icon">🔑</span>
+        <span class="pipe-label">KW / ID</span>
+        <span class="pipe-sub">keywords, ident</span>
+      </div>
+      <span class="pipe-arrow">→</span>
+      <div class="pipe-step" style="border-color:rgba(188,140,255,.3)">
+        <span class="pipe-icon">🔢</span>
+        <span class="pipe-label">INT / STR</span>
+        <span class="pipe-sub">literali</span>
+      </div>
+      <span class="pipe-arrow">→</span>
+      <div class="pipe-step" style="border-color:rgba(188,140,255,.3)">
+        <span class="pipe-icon">🏷</span>
+        <span class="pipe-label">OP / P</span>
+        <span class="pipe-sub">operatori, punct</span>
+      </div>
+      <span class="pipe-arrow">→</span>
+      <div class="pipe-step" style="border-color:rgba(188,140,255,.3)">
+        <span class="pipe-icon">🔚</span>
+        <span class="pipe-label">EOF</span>
+        <span class="pipe-sub">sentinella</span>
+      </div>
+    </div>
+
+    <p class="body-text">
+      Le direttive <code>#include</code> e <code>#define</code> vengono silenziosamente
+      ignorate (skippate fino a fine riga). Il compilatore EXE non necessita del preprocessore
+      perché tutte le funzioni di libreria sono hardcoded nel codegen tramite la tabella
+      <code>IMP_DLLS</code>.
+    </p>
+    <p class="body-text">
+      Gli interi esadecimali (<code>0x1A2B</code>) vengono interpretati correttamente.
+      I suffissi numerici <code>u U l L f F</code> sono consumati e ignorati.
+    </p>
+  </section>
+
+  <!-- ══════════════════════════════════════════════ -->
+  <!-- COMPILATORE — CODE GENERATOR -->
+  <!-- ══════════════════════════════════════════════ -->
+  <section class="doc-section" id="exe-codegen">
+    <h2 class="sec-title">Code Generator x86-64 <span class="badge purple">COMPILATORE EXE</span></h2>
+    <p class="sec-intro">
+      Il cuore del compilatore: la classe <code>X64</code> è un emitter di bytecode
+      x86-64 puro JS, e <code>CodeGen</code> lo guida visitando l'AST.
+    </p>
+
+    <h3 class="sub-title purple">La classe X64 — emitter bytecode</h3>
+    <p class="body-text">
+      <code>X64</code> mantiene un array <code>buf[]</code> in cui vengono appesi i byte
+      delle istruzioni. Ogni metodo pubblico emette un'istruzione specifica nella codifica
+      x86-64 (REX prefix, ModRM, SIB, displacement, immediate).
+    </p>
+
+    <div class="code-block">
+      <div class="code-block-header">
+        <span class="code-file">X64 — istruzioni principali</span>
+        <span class="code-tag asm">x86-64</span>
+      </div>
+      <div class="code-content"><span class="cmt">// MOV r64, r64  →  REX.W 0x8B /r</span>
+<span class="fn">MOVrr</span>(d, s){ <span class="kw">this</span>._b(<span class="kw">this</span>.<span class="fn">rW</span>(d,s), <span class="num">0x8B</span>, <span class="kw">this</span>.<span class="fn">mrm</span>(<span class="num">3</span>,d,s)) }
+
+<span class="cmt">// LEA r64, [RIP+rel32]  →  per stringhe e globals</span>
+<span class="fn">LEArip</span>(r, rel=<span class="num">0</span>){
+  <span class="kw">this</span>._b(<span class="kw">this</span>.<span class="fn">rW</span>(r), <span class="num">0x8D</span>, <span class="kw">this</span>.<span class="fn">mrm</span>(<span class="num">0</span>,r,<span class="num">5</span>));
+  <span class="kw">const</span> at = <span class="kw">this</span>.pos;
+  <span class="kw">this</span>.<span class="fn">_i32</span>(rel);
+  <span class="kw">return</span> at;  <span class="cmt">// offset da patchare dopo (fixup)</span>
+}
+
+<span class="cmt">// CALL [RIP+rel32]  →  chiamata a funzione importata via IAT</span>
+<span class="fn">CALLmem</span>(rel=<span class="num">0</span>){ <span class="kw">this</span>._b(<span class="num">0xFF</span>,<span class="num">0x15</span>); <span class="kw">const</span> at=<span class="kw">this</span>.pos; <span class="kw">this</span>.<span class="fn">_i32</span>(rel); <span class="kw">return</span> at }
+
+<span class="cmt">// IDIV r64  →  RAX = RDX:RAX / r;  RDX = resto</span>
+<span class="fn">IDIV</span>(r){ <span class="kw">this</span>._b(<span class="kw">this</span>.<span class="fn">rW</span>(r), <span class="num">0xF7</span>, <span class="kw">this</span>.<span class="fn">mrm</span>(<span class="num">3</span>,<span class="num">7</span>,r)) }
+
+<span class="cmt">// SETcc AL + MOVZX RAX,AL  →  per confronti ==, !=, &lt;, &gt;, …</span>
+<span class="fn">SETcc</span>(cc){ <span class="kw">const</span> op={e:<span class="num">0x94</span>,ne:<span class="num">0x95</span>,l:<span class="num">0x9C</span>,ge:<span class="num">0x9D</span>,le:<span class="num">0x9E</span>,g:<span class="num">0x9F</span>};
+           <span class="kw">this</span>._b(<span class="num">0x0F</span>, op[cc], <span class="num">0xC0</span>) }</div>
+    </div>
+
+    <h3 class="sub-title purple">Convenzione di chiamata Windows x64 ABI</h3>
+    <p class="body-text">
+      Il compilatore segue rigorosamente la calling convention Microsoft x64:
+      i primi quattro argomenti interi/puntatori vanno in
+      <code>RCX, RDX, R8, R9</code>; i restanti sullo stack.
+      Il chiamante deve allocare almeno 32 byte di "shadow space" prima della CALL.
+    </p>
+
+    <table class="reg-table">
+      <tr><th>Registro</th><th>Ruolo ABI</th><th>Uso nel codegen</th></tr>
+      <tr><td>RAX</td><td>Return value</td><td>Risultato di ogni espressione</td></tr>
+      <tr><td>RCX</td><td>Arg 1</td><td>Operando destro in binop, arg 1 funzioni</td></tr>
+      <tr><td>RDX</td><td>Arg 2 / resto IDIV</td><td>Arg 2, risultato % (modulo)</td></tr>
+      <tr><td>R8</td><td>Arg 3</td><td>Arg 3 funzioni</td></tr>
+      <tr><td>R9</td><td>Arg 4</td><td>Arg 4 funzioni</td></tr>
+      <tr><td>RBP</td><td>Frame pointer</td><td>Base per variabili locali [RBP+offset]</td></tr>
+      <tr><td>RSP</td><td>Stack pointer</td><td>Gestione shadow space e argomenti</td></tr>
+    </table>
+
+    <h3 class="sub-title purple">Stack frame delle funzioni</h3>
+    <div class="code-block">
+      <div class="code-block-header">
+        <span class="code-file">prologo / epilogo funzione</span>
+        <span class="code-tag asm">x86-64</span>
+      </div>
+      <div class="code-content"><span class="cmt">; Prologo</span>
+<span class="kw">PUSH</span>   <span class="reg">RBP</span>               <span class="cmt">; salva old frame pointer</span>
+<span class="kw">MOV</span>    <span class="reg">RBP</span>, <span class="reg">RSP</span>          <span class="cmt">; nuovo frame base</span>
+<span class="kw">SUB</span>    <span class="reg">RSP</span>, frameSize    <span class="cmt">; alloca locali (align 16)</span>
+<span class="cmt">; Copia parametri dai registri alle loro slot [RBP+16], [RBP+24], …</span>
+<span class="kw">MOV</span>    [<span class="reg">RBP</span>+<span class="num">16</span>], <span class="reg">RCX</span>    <span class="cmt">; param 0</span>
+<span class="kw">MOV</span>    [<span class="reg">RBP</span>+<span class="num">24</span>], <span class="reg">RDX</span>    <span class="cmt">; param 1</span>
+...
+<span class="cmt">; Epilogo</span>
+<span class="kw">XOR</span>    <span class="reg">RAX</span>, <span class="reg">RAX</span>          <span class="cmt">; return 0 default</span>
+<span class="kw">ADD</span>    <span class="reg">RSP</span>, frameSize
+<span class="kw">POP</span>    <span class="reg">RBP</span>
+<span class="kw">RET</span></div>
+    </div>
+
+    <h3 class="sub-title purple">Gestione dei Fixup</h3>
+    <p class="body-text">
+      Durante la generazione del codice, alcune istruzioni referenziano indirizzi
+      non ancora noti (stringhe nella .rdata, funzioni importate nell'IAT, funzioni
+      definite più avanti nel codice). Il codegen emette un segnaposto <code>0x00000000</code>
+      e registra un <em>fixup</em>:
+    </p>
+    <div class="code-block">
+      <div class="code-block-header">
+        <span class="code-file">tipi di fixup</span>
+        <span class="code-tag js">JS</span>
+      </div>
+      <div class="code-content"><span class="cmt">// Ogni fixup è: { at, type, ... }</span>
+
+{ at: <span class="num">0x42</span>, type: <span class="str">'lea_str'</span>,    strIdx: <span class="num">0</span>   }  <span class="cmt">→ LEA RAX, [RIP+...] per "Ciao\n"</span>
+{ at: <span class="num">0x5A</span>, type: <span class="str">'call_import'</span>, name: <span class="str">'printf'</span> }  <span class="cmt">→ CALL [RIP+...] → IAT[printf]</span>
+{ at: <span class="num">0x71</span>, type: <span class="str">'call_fn'</span>,    name: <span class="str">'main'</span>   }  <span class="cmt">→ CALL [RIP+...] → offset di main</span>
+{ at: <span class="num">0x88</span>, type: <span class="str">'load_global'</span>,name: <span class="str">'counter'</span>}  <span class="cmt">→ MOV RAX, [RIP+...] per globale</span></div>
+    </div>
+    <p class="body-text">
+      Il linker risolve tutti i fixup nel passaggio finale, scrivendo il corretto
+      offset RIP-relativo a 32 bit in ogni segnaposto.
+    </p>
+  </section>
+
+  <!-- ══════════════════════════════════════════════ -->
+  <!-- COMPILATORE — RDATA -->
+  <!-- ══════════════════════════════════════════════ -->
+  <section class="doc-section" id="exe-rdata">
+    <h2 class="sec-title">RDATA Builder & Import Tables <span class="badge purple">COMPILATORE EXE</span></h2>
+    <p class="sec-intro">
+      La funzione <code>buildRdata()</code> costruisce la sezione <code>.rdata</code>
+      del PE, che contiene stringhe letterali, variabili globali, e le Import Tables
+      necessarie al loader di Windows.
+    </p>
+
+    <h3 class="sub-title purple">Layout della sezione .rdata</h3>
+    <div class="code-block">
+      <div class="code-block-header">
+        <span class="code-file">.rdata — layout in memoria</span>
+        <span class="code-tag pe">PE</span>
+      </div>
+      <div class="code-content"><span class="cmt">┌───────────────────────────────────────────────────────┐</span>
+<span class="cmt">│  [0]  Stringhe letterali NUL-terminate                 │</span>
+<span class="cmt">│       "Ciao\n\0"  "Errore: %d\n\0"  ...               │</span>
+<span class="cmt">│  [pad 8-byte align]                                    │</span>
+<span class="cmt">│  [N]  Variabili globali (8 byte ciascuna, zero-init)   │</span>
+<span class="cmt">│       int g1=0;  int arr[5]= {0,0,0,0,0};  ...        │</span>
+<span class="cmt">│  [pad 8-byte align]                                    │</span>
+<span class="cmt">│  [IDT]  Import Directory Table (20 byte × nDLL + null) │</span>
+<span class="cmt">│  [ILT]  Import Lookup Table (8 byte × nFn + null/DLL) │</span>
+<span class="cmt">│  [IAT]  Import Address Table (uguale a ILT all'inizio) │</span>
+<span class="cmt">│  [HN]   Hint/Name table ("\x00\x00printf\0" per fn)   │</span>
+<span class="cmt">│  [DN]   DLL names ("msvcrt.dll\0"  "kernel32.dll\0")  │</span>
+<span class="cmt">└───────────────────────────────────────────────────────┘</span></div>
+    </div>
+
+    <h3 class="sub-title purple">Import Directory Table (IDT)</h3>
+    <p class="body-text">
+      Ogni DLL da cui si importa ha una entry di 20 byte nell'IDT (struttura
+      <code>IMAGE_IMPORT_DESCRIPTOR</code>). L'ultima entry è un blocco di 20 zero
+      che funge da terminatore. Il loader di Windows legge questa struttura all'avvio
+      e scrive gli indirizzi reali nell'IAT (Import Address Table).
+    </p>
+    <table class="feat-table">
+      <tr><th>Campo IDT (20B)</th><th>Significato</th></tr>
+      <tr><td>OriginalFirstThunk</td><td>RVA della ILT per questa DLL</td></tr>
+      <tr><td>TimeDateStamp</td><td>0 (unused per import-by-name)</td></tr>
+      <tr><td>ForwarderChain</td><td>0 (nessun forward)</td></tr>
+      <tr><td>Name RVA</td><td>RVA del nome DLL ("msvcrt.dll\0")</td></tr>
+      <tr><td>FirstThunk</td><td>RVA dell'IAT — il loader sovrascrive con indirizzi reali</td></tr>
+    </table>
+
+    <h3 class="sub-title purple">DLL importate</h3>
+    <div class="code-block">
+      <div class="code-block-header">
+        <span class="code-file">IMP_DLLS — tabella import</span>
+        <span class="code-tag js">JS</span>
+      </div>
+      <div class="code-content"><span class="kw">const</span> IMP_DLLS = {
+  <span class="str">printf</span>:     <span class="str">'msvcrt.dll'</span>,
+  <span class="str">scanf</span>:      <span class="str">'msvcrt.dll'</span>,
+  <span class="str">puts</span>:       <span class="str">'msvcrt.dll'</span>,
+  <span class="str">putchar</span>:    <span class="str">'msvcrt.dll'</span>,
+  <span class="str">getchar</span>:    <span class="str">'msvcrt.dll'</span>,
+  <span class="str">strlen</span>:     <span class="str">'msvcrt.dll'</span>,
+  <span class="str">strcpy</span>:     <span class="str">'msvcrt.dll'</span>,
+  <span class="str">strcmp</span>:     <span class="str">'msvcrt.dll'</span>,
+  <span class="str">sprintf</span>:    <span class="str">'msvcrt.dll'</span>,
+  <span class="str">rand</span>:       <span class="str">'msvcrt.dll'</span>,
+  <span class="str">malloc</span>:     <span class="str">'msvcrt.dll'</span>,
+  <span class="str">free</span>:       <span class="str">'msvcrt.dll'</span>,
+  <span class="str">ExitProcess</span>:<span class="str">'kernel32.dll'</span>,
+};</div>
+    </div>
+    <p class="body-text">
+      Solo le funzioni effettivamente usate nel sorgente finiscono nell'IDT finale
+      (il set <code>usedImports</code> è costruito durante la visita dell'AST).
+      <code>ExitProcess</code> è sempre inclusa: viene chiamata dall'entry point
+      <code>_entry</code> con il valore di ritorno di <code>main()</code>.
+    </p>
+  </section>
+
+  <!-- ══════════════════════════════════════════════ -->
+  <!-- COMPILATORE — PE32+ BUILDER -->
+  <!-- ══════════════════════════════════════════════ -->
+  <section class="doc-section" id="exe-pe">
+    <h2 class="sec-title">PE32+ Builder <span class="badge purple">COMPILATORE EXE</span></h2>
+    <p class="sec-intro">
+      La funzione <code>buildPE()</code> assembla il file <code>.exe</code> completo
+      in un <code>Uint8Array</code>, rispettando il formato Portable Executable (PE32+)
+      per Windows x64.
+    </p>
+
+    <h3 class="sub-title purple">Struttura del file EXE prodotto</h3>
+    <div class="pe-map">
+      <div class="pe-row">
+        <div class="pe-offset">0x0000</div>
+        <div class="pe-seg dos"><span class="pe-seg-name">DOS Header + Stub</span><span class="pe-seg-desc">MZ magic, e_lfanew → 0x40</span></div>
+      </div>
+      <div class="pe-row">
+        <div class="pe-offset">0x0040</div>
+        <div class="pe-seg nt"><span class="pe-seg-name">PE Signature + COFF Header</span><span class="pe-seg-desc">PE\0\0 · Machine=0x8664 (AMD64) · 2 sezioni</span></div>
+      </div>
+      <div class="pe-row">
+        <div class="pe-offset">0x0058</div>
+        <div class="pe-seg nt"><span class="pe-seg-name">Optional Header PE32+ (240 B)</span><span class="pe-seg-desc">Magic=0x020B · EntryPoint · ImageBase=0x400000 · 16 Data Directories</span></div>
+      </div>
+      <div class="pe-row">
+        <div class="pe-offset">0x0148</div>
+        <div class="pe-seg nt"><span class="pe-seg-name">Section Headers (2 × 40 B)</span><span class="pe-seg-desc">.text (CODE|EXECUTE|READ) · .rdata (INIT_DATA|READ|WRITE)</span></div>
+      </div>
+      <div class="pe-row">
+        <div class="pe-offset">0x0200</div>
+        <div class="pe-seg text"><span class="pe-seg-name">.text  (sezione codice)</span><span class="pe-seg-desc">Bytecode x86-64 generato · RVA 0x1000 · allineato a 0x200</span></div>
+      </div>
+      <div class="pe-row">
+        <div class="pe-offset">0x0200+</div>
+        <div class="pe-seg rdata"><span class="pe-seg-name">.rdata  (sezione dati RO)</span><span class="pe-seg-desc">Stringhe · Globali · IDT · ILT · IAT · HintName · DLL names</span></div>
+      </div>
+    </div>
+
+    <h3 class="sub-title purple">Entry point — _entry</h3>
+    <p class="body-text">
+      Il vero entry point del PE non è <code>main()</code> ma la funzione sintetica
+      <code>_entry</code> emessa per prima nel codegen. Essa chiama <code>main()</code>
+      e poi passa il valore di ritorno a <code>ExitProcess()</code> via
+      <code>CALL [RIP+IAT_ExitProcess]</code>, garantendo che il processo termini
+      correttamente anche se <code>main</code> non chiama <code>return</code>.
+    </p>
+    <div class="code-block">
+      <div class="code-block-header">
+        <span class="code-file">_entry — wrapper sintetico</span>
+        <span class="code-tag asm">x86-64</span>
+      </div>
+      <div class="code-content">_entry:
+    <span class="kw">SUB</span>    <span class="reg">RSP</span>, <span class="num">40</span>                 <span class="cmt">; shadow space</span>
+    <span class="kw">CALL</span>   main                  <span class="cmt">; chiama il main C</span>
+    <span class="kw">ADD</span>    <span class="reg">RSP</span>, <span class="num">40</span>
+    <span class="kw">MOV</span>    <span class="reg">ECX</span>, <span class="reg">EAX</span>               <span class="cmt">; exit code = return value di main</span>
+    <span class="kw">SUB</span>    <span class="reg">RSP</span>, <span class="num">40</span>
+    <span class="kw">CALL</span>   [<span class="reg">RIP</span>+IAT_ExitProcess] <span class="cmt">; ExitProcess(exit_code)</span>
+    <span class="kw">INT3</span>                           <span class="cmt">; breakpoint di sicurezza</span></div>
+    </div>
+  </section>
+
+  <!-- ══════════════════════════════════════════════ -->
+  <!-- COMPILATORE — LINKER -->
+  <!-- ══════════════════════════════════════════════ -->
+  <section class="doc-section" id="exe-linker">
+    <h2 class="sec-title">Linker & Fixup <span class="badge purple">COMPILATORE EXE</span></h2>
+    <p class="sec-intro">
+      La funzione <code>link(cg)</code> è il passaggio finale: risolve tutti i
+      riferimenti irrisolti nel codice e assembla il file PE completo.
+    </p>
+
+    <h3 class="sub-title purple">Pipeline del linker</h3>
+    <div class="pipeline">
+      <div class="pipe-step" style="border-color:rgba(188,140,255,.3)">
+        <span class="pipe-icon">📐</span>
+        <span class="pipe-label">Calcolo VA</span>
+        <span class="pipe-sub">.text 0x401000</span>
+      </div>
+      <span class="pipe-arrow">→</span>
+      <div class="pipe-step" style="border-color:rgba(188,140,255,.3)">
+        <span class="pipe-icon">🗄</span>
+        <span class="pipe-label">buildRdata</span>
+        <span class="pipe-sub">IAT + stringhe</span>
+      </div>
+      <span class="pipe-arrow">→</span>
+      <div class="pipe-step" style="border-color:rgba(188,140,255,.3)">
+        <span class="pipe-icon">🔧</span>
+        <span class="pipe-label">Applica fixup</span>
+        <span class="pipe-sub">RIP-rel 32bit</span>
+      </div>
+      <span class="pipe-arrow">→</span>
+      <div class="pipe-step" style="border-color:rgba(188,140,255,.3)">
+        <span class="pipe-icon">📦</span>
+        <span class="pipe-label">buildPE</span>
+        <span class="pipe-sub">Uint8Array EXE</span>
+      </div>
+      <span class="pipe-arrow">→</span>
+      <div class="pipe-step" style="border-color:rgba(0,255,163,.3)">
+        <span class="pipe-icon">💾</span>
+        <span class="pipe-label">Download</span>
+        <span class="pipe-sub">.exe pronto</span>
+      </div>
+    </div>
+
+    <h3 class="sub-title purple">Risoluzione degli indirizzi RIP-relativi</h3>
+    <p class="body-text">
+      Tutte le istruzioni che referenziano memoria (LEA, MOV, CALL, CALL mem) usano
+      l'indirizzamento RIP-relativo a 32 bit, standard per il codice x64.
+      Il valore da scrivere è:
+    </p>
+    <div class="code-block">
+      <div class="code-block-header">
+        <span class="code-file">formula fixup</span>
+        <span class="code-tag js">JS</span>
+      </div>
+      <div class="code-content"><span class="cmt">// targetVA = indirizzo virtuale di destinazione (stringa, import, funzione...)</span>
+<span class="cmt">// instrEnd  = VA del byte subito dopo il rel32 (= VA dell'istruzione successiva)</span>
+<span class="kw">const</span> rel32 = (targetVA - instrEnd) | <span class="num">0</span>;  <span class="cmt">// signed 32-bit</span>
+
+<span class="cmt">// Scritto in little-endian nei 4 byte del segnaposto:</span>
+code[fx.at  ] =  rel32        &amp; <span class="num">0xFF</span>;
+code[fx.at+<span class="num">1</span>] = (rel32 &gt;&gt; <span class="num">8</span>)  &amp; <span class="num">0xFF</span>;
+code[fx.at+<span class="num">2</span>] = (rel32 &gt;&gt; <span class="num">16</span>) &amp; <span class="num">0xFF</span>;
+code[fx.at+<span class="num">3</span>] = (rel32 &gt;&gt; <span class="num">24</span>) &amp; <span class="num">0xFF</span>;</div>
+    </div>
+
+    <h3 class="sub-title purple">Virtual Addresses di default</h3>
+    <table class="feat-table">
+      <tr><th>Simbolo</th><th>VA (hex)</th><th>Descrizione</th></tr>
+      <tr><td>IMAGE_BASE</td><td><code>0x00400000</code></td><td>Base preferita del PE in memoria</td></tr>
+      <tr><td>.text RVA</td><td><code>0x00001000</code></td><td>Prima sezione (codice x86)</td></tr>
+      <tr><td>.rdata RVA</td><td><code>0x00002000</code></td><td>Stringhe, globali, IAT</td></tr>
+      <tr><td>EntryPoint VA</td><td><code>0x00401000</code></td><td>Inizio di _entry</td></tr>
+      <tr><td>FILE_ALIGN</td><td><code>0x200</code></td><td>Allineamento su file (512 B)</td></tr>
+      <tr><td>SECT_ALIGN</td><td><code>0x1000</code></td><td>Allineamento in memoria (4 KB)</td></tr>
+    </table>
+
+    <div class="infobox warn">
+      <span class="infobox-icon">⚠️</span>
+      <span>Il PE generato ha ASLR disabilitato (no <code>DYNAMIC_BASE</code>) per semplicità. Su Windows Vista+ con DEP attivo gira comunque correttamente perché è un PE console (Subsystem: 3 = WINDOWS_CUI) e linkato contro <code>msvcrt.dll</code> incluso di default.</span>
+    </div>
+  </section>
+
+  <!-- ══════════════════════════════════════════════ -->
+  <!-- INTERFACCIA UTENTE -->
+  <!-- ══════════════════════════════════════════════ -->
+  <section class="doc-section" id="interfaccia">
+    <h2 class="sec-title">Interfaccia utente <span class="badge">UI</span></h2>
+    <p class="sec-intro">
+      C Playground è un'applicazione a pagina singola divisa in tre aree principali:
+      la barra superiore con i controlli, il pannello editor (sinistra) e il pannello
+      di output/assembly/EXE (destra), ridimensionabili tramite divisore trascinabile.
+    </p>
+
+    <h3 class="sub-title">Barra superiore — toolbar</h3>
+    <table class="feat-table">
+      <tr><th>Pulsante / Controllo</th><th>Descrizione</th></tr>
+      <tr><td>🗑 Editor</td><td>Svuota l'editor (con conferma implicita)</td></tr>
+      <tr><td>🗑 Console</td><td>Pulisce l'output nel pannello console</td></tr>
+      <tr><td>↓ .c</td><td>Esporta il sorgente corrente come file <code>.c</code> scaricabile</td></tr>
+      <tr><td>↑ Importa</td><td>Importa un file <code>.c</code> / <code>.h</code> / <code>.cpp</code> dal filesystem locale</td></tr>
+      <tr><td>💾 Salva</td><td>Salva il programma corrente in <code>localStorage</code> con nome personalizzato</td></tr>
+      <tr><td>📁 Salvati…</td><td>Menu a tendina dei programmi salvati; selezionare carica il codice nell'editor</td></tr>
+      <tr><td>🗑 (icona rossa)</td><td>Elimina il programma selezionato dal menu Salvati</td></tr>
+      <tr><td>📂 Esempi…</td><td>Libreria di esempi precaricati; selezionare popola l'editor</td></tr>
+      <tr><td>⬡ → EXE</td><td>Compila il sorgente in un eseguibile Windows PE32+ x64 e lo scarica</td></tr>
+      <tr><td>❓ Help</td><td>Apre la finestra di aiuto rapido in-app (modale trascinabile)</td></tr>
+      <tr><td>📖 Docs</td><td>Apre questa documentazione tecnica in una nuova scheda</td></tr>
+      <tr><td>▶ ESEGUI</td><td>Esegue il codice tramite l'interprete JavaScript; usa <kbd>Ctrl+Enter</kbd></td></tr>
+    </table>
+
+    <h3 class="sub-title">Pannello editor (sinistra)</h3>
+    <p class="body-text">
+      L'editor usa <strong>CodeMirror 5</strong> con il tema Dracula, evidenziazione della sintassi C,
+      corrispondenza/chiusura automatica dei bracket, autocompletamento e indicazione della riga attiva.
+      Il pannello <em>DIAGNOSTICA</em> nella parte inferiore mostra in tempo reale gli errori rilevati
+      durante la compilazione EXE o l'esecuzione dell'interprete.
+    </p>
+    <p class="body-text">
+      Il drag &amp; drop è supportato: è sufficiente trascinare un file <code>.c</code> sull'editor
+      per caricarlo. L'overlay verde con tratteggio compare non appena il file entra nell'area.
+    </p>
+
+    <h3 class="sub-title">Pannello destro — tab Output / Assembly / EXE</h3>
+    <table class="feat-table">
+      <tr><th>Tab</th><th>Contenuto</th><th>Quando appare</th></tr>
+      <tr><td>▶ Output</td><td>Console dell'interprete con <code>printf</code>, <code>scanf</code> interattivo e messaggi di stato</td><td>Dopo ESEGUI</td></tr>
+      <tr><td>🔩 Assembly</td><td>Disassembly annotato del bytecode x86-64 generato dal compilatore EXE</td><td>Dopo → EXE con successo</td></tr>
+      <tr><td>⬡ EXE</td><td>Log della pipeline di compilazione con barra di avanzamento e link download</td><td>Durante / dopo → EXE</td></tr>
+    </table>
+
+    <div class="infobox tip">
+      <span class="infobox-icon">💡</span>
+      <span>Il divisore verticale tra editor e pannello destro è trascinabile orizzontalmente: tenerlo premuto e spostare per ridimensionare le due aree a piacere.</span>
+    </div>
+  </section>
+
+  <!-- ══════════════════════════════════════════════ -->
+  <!-- VIEWER ASSEMBLY -->
+  <!-- ══════════════════════════════════════════════ -->
+  <section class="doc-section" id="assembly-view">
+    <h2 class="sec-title">Viewer Assembly <span class="badge purple">COMPILATORE EXE</span></h2>
+    <p class="sec-intro">
+      Dopo ogni compilazione EXE riuscita, il tab <strong>Assembly</strong> nel pannello destro
+      mostra il disassembly annotato del bytecode x86-64 emesso dal <code>CodeGen</code>,
+      con riferimenti alle righe sorgente C originali.
+    </p>
+
+    <h3 class="sub-title purple">Struttura del disassembly</h3>
+    <p class="body-text">
+      Il disassembler (<code>disassembleCG</code>) percorre il buffer bytecode funzione per funzione,
+      decodificando ogni istruzione e arricchendo l'output con:
+    </p>
+    <div class="code-block">
+      <div class="code-block-header">
+        <span class="code-file">formato colonne Assembly viewer</span>
+        <span class="code-tag asm">x86-64</span>
+      </div>
+      <div class="code-content"><span class="cmt">; fattoriale  +0x0000 · 48 B       ← nome funzione e dimensione</span>
+<span class="cmt">; 5:  if (n &lt;= 1) return 1;         ← riga sorgente C corrispondente</span>
+<span class="hex">0000</span>  <span class="num">55</span>                      <span class="kw">push</span>    <span class="reg">rbp</span>
+<span class="hex">0001</span>  <span class="num">48 89 E5</span>                <span class="kw">mov</span>     <span class="reg">rbp</span>, <span class="reg">rsp</span>
+<span class="hex">0004</span>  <span class="num">48 81 EC 40 00 00 00</span>    <span class="kw">sub</span>     <span class="reg">rsp</span>, 0x40
+<span class="hex">000B</span>  <span class="num">48 89 4D 10</span>             <span class="kw">mov</span>     [<span class="reg">rbp</span>+16], <span class="reg">rcx</span>    <span class="cmt">; param n</span>
+<span class="hex">000F</span>  <span class="num">48 8B 45 10</span>             <span class="kw">mov</span>     <span class="reg">rax</span>, [<span class="reg">rbp</span>+16]</div>
+    </div>
+
+    <h3 class="sub-title purple">Colonne visualizzate</h3>
+    <table class="feat-table">
+      <tr><th>Colonna</th><th>Larghezza</th><th>Contenuto</th></tr>
+      <tr><td>Offset</td><td>4 hex</td><td>Offset relativo dall'inizio della funzione (es. <code>000B</code>)</td></tr>
+      <tr><td>Hex bytes</td><td>fino a 7 B</td><td>Codifica esadecimale dell'istruzione (troncata a 7 con <code>…</code>)</td></tr>
+      <tr><td>Mnemonic</td><td>~8 char</td><td>Istruzione x86-64 (es. <code>mov</code>, <code>push</code>, <code>call</code>)</td></tr>
+      <tr><td>Operandi</td><td>variabile</td><td>Registri/indirizzi colorati per tipo: <span style="color:#7ec8e3">registri</span>, <span style="color:#e08060">immediati</span>, <span style="color:#88bb88">memoria</span>, <span style="color:#c898f8">label/simboli</span></td></tr>
+    </table>
+
+    <h3 class="sub-title purple">Annotazioni sorgente C</h3>
+    <p class="body-text">
+      Il <code>CodeGen</code> mantiene una mappa <code>lineMap[]</code> che associa ogni offset
+      bytecode alla riga sorgente C corrispondente, emessa con <code>_emitLine(node)</code>
+      ad ogni istruzione generata. Il disassembler usa questa mappa per inserire commenti
+      sorgente (<code>; N: riga_del_codice</code>) prima delle istruzioni rilevanti.
+      Questo rende il pannello Assembly uno strumento didattico per capire come il C
+      viene tradotto in istruzioni macchina x86-64.
+    </p>
+
+    <div class="infobox note">
+      <span class="infobox-icon">ℹ️</span>
+      <span>Le istruzioni SSE2/XMM per float e double (<code>movsd</code>, <code>addsd</code>, <code>cvtsi2sd</code>, <code>ucomisd</code>…) sono pienamente supportate dal disassembler e visualizzate con colorazione dedicata.</span>
+    </div>
+  </section>
+
+  <!-- ══════════════════════════════════════════════ -->
+  <!-- SALVA & CARICA -->
+  <!-- ══════════════════════════════════════════════ -->
+  <section class="doc-section" id="salva-carica">
+    <h2 class="sec-title">Salva &amp; Carica <span class="badge">UI</span></h2>
+    <p class="sec-intro">
+      C Playground permette di salvare e ricaricare i propri programmi C direttamente
+      nel browser, senza server, usando <code>localStorage</code>.
+    </p>
+
+    <h3 class="sub-title">Come salvare un programma</h3>
+    <p class="body-text">
+      Premendo il pulsante <strong>💾 Salva</strong> si apre un modale con un campo di
+      testo per assegnare un nome al programma (massimo 60 caratteri). Confermando con
+      Invio o col pulsante Salva, il sorgente viene serializzato in JSON e scritto in
+      <code>localStorage</code> sotto la chiave <code>cplay_prog_&lt;nome&gt;</code>.
+    </p>
+
+    <h3 class="sub-title">Come caricare un programma salvato</h3>
+    <p class="body-text">
+      Il menu a tendina <strong>📁 Salvati…</strong> elenca tutti i programmi presenti in
+      <code>localStorage</code>. Selezionando una voce il codice viene caricato nell'editor.
+      Il pulsante 🗑 rosso accanto al menu elimina il programma correntemente selezionato.
+    </p>
+
+    <div class="infobox warn">
+      <span class="infobox-icon">⚠️</span>
+      <div>
+        I dati sono legati al browser e al dominio corrente: cancellare i dati del sito o
+        usare la modalità in incognito svuota i programmi salvati. Per backup permanenti
+        usare il pulsante <strong>↓ .c</strong> (esporta il sorgente come file).
+      </div>
+    </div>
+  </section>
+
+  <!-- ══════════════════════════════════════════════ -->
+  <!-- LIBRERIA ESEMPI -->
+  <!-- ══════════════════════════════════════════════ -->
+  <section class="doc-section" id="esempi">
+    <h2 class="sec-title">Libreria esempi <span class="badge">UI</span></h2>
+    <p class="sec-intro">
+      Il menu <strong>📂 Esempi…</strong> nella toolbar carica programmi dimostrativi
+      preinstallati nell'editor con un clic. Gli esempi sono raggruppati per categoria.
+    </p>
+
+    <h3 class="sub-title">Categorie disponibili</h3>
+    <table class="feat-table">
+      <tr><th>Categoria</th><th>Tipologia esempi</th></tr>
+      <tr><td>Base</td><td>Hello world, fattoriale, Fibonacci, ordinamento array</td></tr>
+      <tr><td>Matematica</td><td>Calcolo π, trigonometria, numeri primi, progressioni</td></tr>
+      <tr><td>Stringhe</td><td>Parsing, manipolazione, ricerca, conversioni</td></tr>
+      <tr><td>Puntatori</td><td>Aritmetica puntatori, swap, array dinamici</td></tr>
+      <tr><td>Strutture</td><td>Struct, linked list, stack semplice</td></tr>
+      <tr><td>Algoritmi</td><td>Ricerca binaria, quicksort, algoritmi classici</td></tr>
+      <tr><td>Grafica (gfx.h)</td><td>Forme, animazioni, frattali, pattern grafici — eseguibili con ESEGUI</td></tr>
+      <tr><td>EXE demo</td><td>Programmi ottimizzati per la compilazione → EXE Windows</td></tr>
+    </table>
+
+    <div class="infobox tip">
+      <span class="infobox-icon">💡</span>
+      <span>Gli esempi della categoria <em>Grafica</em> richiedono l'interprete (pulsante ESEGUI); non sono compatibili con la compilazione → EXE perché usano <code>#include &lt;gfx.h&gt;</code> con API Canvas. Gli esempi <em>EXE demo</em> sono invece specificamente progettati per la compilazione in eseguibile Windows.</span>
+    </div>
+  </section>
+
+  <!-- ══════════════════════════════════════════════ -->
+  <!-- CONFRONTO FUNZIONALITÀ -->
+  <!-- ══════════════════════════════════════════════ -->
+    <h2 class="sec-title">Confronto funzionalità <span class="badge">RIFERIMENTO</span></h2>
+    <p class="sec-intro">
+      La tabella seguente mostra cosa è supportato in ciascun engine.
+      <span class="tick">✓</span> = supportato,
+      <span class="partial">~</span> = parziale,
+      <span class="cross">✗</span> = non supportato.
+    </p>
+
+    <table class="feat-table">
+      <tr>
+        <th>Funzionalità C</th>
+        <th>🟢 Interprete JS</th>
+        <th>🟣 Compilatore EXE</th>
+      </tr>
+      <tr><td>int, char, void</td><td class="tick">✓</td><td class="tick">✓</td></tr>
+      <tr><td>float, double</td><td class="tick">✓</td><td class="tick">✓ (SSE2/XMM)</td></tr>
+      <tr><td>Array statici</td><td class="tick">✓</td><td class="tick">✓</td></tr>
+      <tr><td>Stringhe (char[])</td><td class="tick">✓</td><td class="tick">✓</td></tr>
+      <tr><td>Puntatori base</td><td class="tick">✓</td><td class="partial">~</td></tr>
+      <tr><td>Struct</td><td class="tick">✓</td><td class="cross">✗</td></tr>
+      <tr><td>typedef</td><td class="tick">✓</td><td class="partial">~ (skip)</td></tr>
+      <tr><td>Funzioni utente</td><td class="tick">✓</td><td class="tick">✓</td></tr>
+      <tr><td>Ricorsione</td><td class="tick">✓</td><td class="tick">✓</td></tr>
+      <tr><td>Variabili globali</td><td class="tick">✓</td><td class="tick">✓</td></tr>
+      <tr><td>if / else</td><td class="tick">✓</td><td class="tick">✓</td></tr>
+      <tr><td>while / do-while</td><td class="tick">✓</td><td class="tick">✓</td></tr>
+      <tr><td>for</td><td class="tick">✓</td><td class="tick">✓</td></tr>
+      <tr><td>switch / case</td><td class="tick">✓</td><td class="cross">✗</td></tr>
+      <tr><td>break / continue</td><td class="tick">✓</td><td class="tick">✓</td></tr>
+      <tr><td>printf / scanf</td><td class="tick">✓</td><td class="tick">✓ (via msvcrt)</td></tr>
+      <tr><td>math.h (sin, sqrt…)</td><td class="tick">✓</td><td class="tick">✓ (via msvcrt)</td></tr>
+      <tr><td>string.h</td><td class="tick">✓</td><td class="partial">~ (strcmp, strcpy…)</td></tr>
+      <tr><td>malloc / free</td><td class="tick">✓</td><td class="tick">✓ (via msvcrt)</td></tr>
+      <tr><td>Grafica gfx.h</td><td class="tick">✓ (Canvas HTML5)</td><td class="partial">~ (Win32 GDI)</td></tr>
+      <tr><td>Input interattivo</td><td class="tick">✓ (inline)</td><td class="tick">✓ (console Win)</td></tr>
+      <tr><td>Operatori bit</td><td class="tick">✓</td><td class="tick">✓</td></tr>
+      <tr><td>Pre/post ++/--</td><td class="tick">✓</td><td class="tick">✓</td></tr>
+      <tr><td>Viewer Assembly</td><td class="cross">✗</td><td class="tick">✓ (post-EXE)</td></tr>
+    </table>
+  </section>
+
+  <!-- ══════════════════════════════════════════════ -->
+  <!-- LIMITI -->
+  <!-- ══════════════════════════════════════════════ -->
+  <section class="doc-section" id="limiti">
+    <h2 class="sec-title">Limiti & note d'uso <span class="badge">RIFERIMENTO</span></h2>
+    <p class="sec-intro">Cose da sapere prima di affidarsi all'uno o all'altro engine.</p>
+
+    <h3 class="sub-title">Interprete</h3>
+    <div class="infobox warn">
+      <span class="infobox-icon">⚠️</span>
+      <div>
+        <strong>Limite di passi:</strong> il limite di default è ~50 milioni di operazioni per prevenire il freeze del browser. Algoritmi molto lenti (es. bubble sort su array grandi) potrebbero raggiungerlo. Si può cliccare STOP e rieseguire con dati più piccoli.
+      </div>
+    </div>
+    <div class="infobox note">
+      <span class="infobox-icon">ℹ️</span>
+      <div>
+        <strong>Comportamento undefined:</strong> l'interprete è più permissivo del C reale. Accesso fuori dai limiti di un array non genera segfault ma restituisce <code>undefined</code>. Le variabili non inizializzate valgono <code>0</code> (non spazzatura).
+      </div>
+    </div>
+
+    <h3 class="sub-title purple">Compilatore EXE</h3>
+    <div class="infobox warn">
+      <span class="infobox-icon">⚠️</span>
+      <div>
+        <strong>Solo Windows x64:</strong> il file <code>.exe</code> generato gira esclusivamente su Windows Vista+ (64-bit) con <code>msvcrt.dll</code> disponibile (incluso di default su tutte le versioni di Windows moderne).
+      </div>
+    </div>
+    <div class="infobox warn">
+      <span class="infobox-icon">⚠️</span>
+      <div>
+        <strong>Subset del C:</strong> struct, union, enum, switch/case, preprocessore reale e
+        librerie non elencate in <code>IMP_DLLS</code> non sono supportati dal compilatore EXE.
+        Usare prima ESEGUI per verificare la logica, poi → EXE per generare il binario.
+      </div>
+    </div>
+    <div class="infobox tip">
+      <span class="infobox-icon">💡</span>
+      <div>
+        <strong>Antivirus:</strong> alcuni antivirus potrebbero segnalare il file <code>.exe</code> come sospetto perché generato dinamicamente nel browser. Il file non contiene codice malevolo: è un PE32+ standard compilato dal sorgente C aperto nell'editor.
+      </div>
+    </div>
+    <div class="infobox purple">
+      <span class="infobox-icon">🔬</span>
+      <div>
+        <strong>Ispezione del binario:</strong> il pannello EXE mostra un hex dump dei primi 64 byte della sezione <code>.text</code> (offset 0x200 nel file). Puoi usare tool come <em>PE-bear</em>, <em>CFF Explorer</em> o <em>dumpbin /headers</em> per ispezionare l'EXE completo.
+      </div>
+    </div>
+
+    <div style="margin-top:48px;padding-top:28px;border-top:1px solid var(--bdr);color:var(--txd);font-size:12.5px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px">
+      <span>C Playground EXE — Documentazione Tecnica</span>
+      <span style="display:flex;align-items:center;gap:16px">
+        <a href="https://www.gnu.org/licenses/gpl-3.0" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;gap:5px;color:var(--txd);text-decoration:none;border:1px solid var(--bdr);border-radius:4px;padding:3px 9px;font-size:11px;font-family:'Rajdhani',sans-serif;font-weight:600;letter-spacing:.05em;transition:all .15s" onmouseover="this.style.borderColor='var(--acc)';this.style.color='var(--acc)'" onmouseout="this.style.borderColor='var(--bdr)';this.style.color='var(--txd)'">
+          <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+          GNU GPL v3
+        </a>
+        <span style="font-family:'JetBrains Mono',monospace;color:var(--bdr)">v1.1 · 2025</span>
+      </span>
+    </div>
+  </section>
+
+</main>
+
+<script>
+// Sidebar active link tracking
+const links = document.querySelectorAll('.sb-link');
+const sections = document.querySelectorAll('.doc-section');
+
+const observer = new IntersectionObserver(entries => {
+  entries.forEach(entry => {
+    if(entry.isIntersecting){
+      links.forEach(l => l.classList.remove('active'));
+      const target = document.querySelector('.sb-link[href="#'+entry.target.id+'"]');
+      if(target) target.classList.add('active');
+    }
+  });
+}, { rootMargin: '-20% 0px -75% 0px' });
+
+sections.forEach(s => observer.observe(s));
+
+// Smooth scroll for sidebar links
+links.forEach(link => {
+  link.addEventListener('click', e => {
+    e.preventDefault();
+    const id = link.getAttribute('href').slice(1);
+    const target = document.getElementById(id);
+    if(target) target.scrollIntoView({behavior:'smooth'});
+  });
+});
+</script>
+</body>
+</html>
